@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Báo cáo vé máy bay — Web</title>
+<style>
+  :root{--xanh:#1f4e78;--xanh2:#2e75b6;--nen:#f2f5fa;--chu:#1c2733;--vien:#dde3ec}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Arial,"Microsoft YaHei",sans-serif;background:var(--nen);color:var(--chu)}
+  header{background:linear-gradient(120deg,#1f4e78,#2e75b6);color:#fff;padding:14px 22px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  header h1{margin:0;font-size:19px;letter-spacing:.2px}
+  header a{color:#fff;text-decoration:none;opacity:.9;font-size:13px;border:1px solid rgba(255,255,255,.5);padding:5px 10px;border-radius:8px}
+  header a:hover{background:rgba(255,255,255,.15)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;padding:16px 22px 0}
+  .card{background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.07);border-left:4px solid var(--xanh2)}
+  .card .num{font-size:20px;font-weight:700;margin-top:2px}
+  .card small{color:#6b7785}
+  .card.xanh{border-left-color:#2e7d32}
+  .card.do{border-left-color:#c62828}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 22px 10px}
+  .toolbar form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  input[type=text],select{padding:7px 10px;border:1px solid #c9d3e0;border-radius:8px;font-size:13px;background:#fff}
+  input[type=text]{min-width:230px}
+  .btn{padding:7px 14px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:600;text-decoration:none;display:inline-block}
+  .btn-xanh{background:#1f4e78;color:#fff}
+  .btn-xanh:hover{background:#2e75b6}
+  .btn-xanhla{background:#1e8e3e;color:#fff}
+  .btn-xanhla:hover{background:#2e9e4e}
+  .btn-nhat{background:#e7edf5;color:#1f4e78}
+  .btn-nhat:hover{background:#d8e3f0}
+  .muted{color:#6b7785;font-size:12.5px}
+  .table-wrap{overflow:auto;margin:0 22px 22px;border-radius:12px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08);max-height:calc(100vh - 250px)}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  thead th{position:sticky;top:0;z-index:1;background:#1f4e78;color:#fff;padding:7px 6px;font-size:11.5px;white-space:nowrap;text-align:center}
+  tbody td{padding:5px 6px;border-bottom:1px solid #eaeef4;white-space:nowrap}
+  tbody tr:hover{filter:brightness(.985)}
+  tr.paid{background:#e6f4e6}
+  tr.unpaid{background:#fde3e3}
+  td.num{text-align:right}
+  td.detail{white-space:normal;min-width:170px}
+  td.center{text-align:center}
+  select.st{padding:3px 6px;border-radius:6px;border:1px solid #c9d3e0;font-size:12px;background:#fff}
+  a.report{color:#2e75b6;text-decoration:none;font-weight:600}
+  #toast{position:fixed;right:18px;bottom:18px;background:#1c2733;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50}
+  #toast.show{opacity:.95}
+  .err{background:#fde3e3;color:#8a1c1c;margin:12px 22px;padding:10px 14px;border-radius:10px;font-size:13px}
+  @media(max-width:720px){.cards{padding:12px}.toolbar{padding:10px 12px}.table-wrap{margin:0 12px 14px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>✈️ Báo cáo vé máy bay — Web</h1>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a href="/?fresh=1">🔄 Làm mới dữ liệu</a>
+    <a target="_blank" href="https://docs.google.com/spreadsheets/d/{{ sid }}/edit">📊 Mở Google Sheet</a>
+  </div>
+</header>
+
+{% if err %}<div class="err">⚠️ Lỗi đọc dữ liệu: {{ err }}</div>{% endif %}
+
+<section class="cards">
+  <div class="card"><small>Dòng đang xem / tổng dòng</small><div class="num">{{ stats.rows }} / {{ stats.all_rows }}</div></div>
+  <div class="card"><small>Tổng USDT (đang xem)</small><div class="num">{{ stats.total }}</div></div>
+  <div class="card xanh"><small>Đã thanh toán</small><div class="num">{{ stats.paid }}</div></div>
+  <div class="card do"><small>Còn lại (chưa/trống)</small><div class="num">{{ stats.unpaid }}</div></div>
+</section>
+
+<div class="toolbar">
+  <form method="get" action="/">
+    <input type="text" name="q" placeholder="🔍 Mã đơn, người trả, chi tiết, ngày…" value="{{ q }}">
+    <select name="status">
+      <option value="">— Mọi trạng thái —</option>
+      <option value="已付款" {% if status == '已付款' %}selected{% endif %}>✅ Đã thanh toán</option>
+      <option value="未付款" {% if status == '未付款' %}selected{% endif %}>⛔ Chưa thanh toán</option>
+      <option value="__blank" {% if status == '__blank' %}selected{% endif %}>⬜ Trạng thái trống</option>
+    </select>
+    <button class="btn btn-xanh" type="submit">Lọc</button>
+    <a class="btn btn-nhat" href="/">Xoá lọc</a>
+  </form>
+  <span style="flex:1"></span>
+  <button class="btn btn-nhat" type="button" onclick="chonTatCa(true)">Chọn tất cả</button>
+  <button class="btn btn-nhat" type="button" onclick="chonTatCa(false)">Bỏ chọn</button>
+  <button class="btn btn-xanhla" type="button" onclick="xuatHoaDon()">🧾 Xuất hóa đơn đã chọn</button>
+</div>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th style="width:34px"><input type="checkbox" id="pickAll" onchange="chonTatCa(this.checked)"></th>
+      <th>Dòng</th>
+      <th>Ngày</th>
+      <th>Mã đơn</th>
+      <th>Người trả</th>
+      <th>Người nhận</th>
+      <th>Pax</th>
+      <th>Loại</th>
+      <th>Chi tiết</th>
+      <th>Đơn vị</th>
+      <th>Số tiền</th>
+      <th>USDT</th>
+      <th>付款情况</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for r in rows %}
+    <tr data-row="{{ r.row }}" class="{% if r.status == '已付款' %}paid{% elif r.status == '未付款' %}unpaid{% endif %}">
+      <td class="center"><input type="checkbox" class="pick" data-row="{{ r.row }}"></td>
+      <td class="center muted">{{ r.row }}</td>
+      <td>{{ r.date }}</td>
+      <td><b>{{ r.order }}</b></td>
+      <td>{{ r.payer }}</td>
+      <td>{{ r.payee }}</td>
+      <td class="num">{{ r.pax }}</td>
+      <td>{{ r.cat }}</td>
+      <td class="detail">{{ r.detail }}</td>
+      <td class="center">{{ r.cur }}</td>
+      <td class="num">{{ r.amount }}</td>
+      <td class="num">{{ r.usdt_raw }}</td>
+      <td>
+        <select class="st" data-row="{{ r.row }}" data-old="{{ r.status }}" onchange="doiTrangThai(this)" {% if not allow_edit %}disabled{% endif %}>
+          <option value="" {% if r.status == '' %}selected{% endif %}>— (trống)</option>
+          <option value="已付款" {% if r.status == '已付款' %}selected{% endif %}>✅ Đã thanh toán</option>
+          <option value="未付款" {% if r.status == '未付款' %}selected{% endif %}>⛔ Chưa thanh toán</option>
+        </select>
+      </td>
+      <td class="center"><a class="report" target="_blank" href="/bao-cao-don?row={{ r.row }}">📄 Báo cáo</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="14" style="text-align:center;padding:30px" class="muted">Không có dòng nào phù hợp.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<div id="toast"></div>
+
+<script>
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(window.__tt); window.__tt=setTimeout(()=>t.classList.remove('show'), 2600);
+}
+function chonTatCa(on){
+  document.querySelectorAll('.pick').forEach(x=>x.checked=on);
+  const all=document.getElementById('pickAll'); if(all) all.checked=on;
+}
+function xuatHoaDon(){
+  const ids=[...document.querySelectorAll('.pick:checked')].map(x=>x.dataset.row);
+  if(!ids.length){ toast('⚠️ Chưa chọn dòng nào — hãy tích ô bên trái.'); return; }
+  window.open('/hoa-don?rows='+ids.join(','), '_blank');
+}
+function toMau(row, status){
+  const tr=document.querySelector('tr[data-row="'+row+'"]');
+  if(!tr) return;
+  tr.classList.remove('paid','unpaid');
+  if(status==='已付款') tr.classList.add('paid');
+  else if(status==='未付款') tr.classList.add('unpaid');
+}
+async function doiTrangThai(sel){
+  const row=sel.dataset.row, cu=sel.dataset.old, moi=sel.value;
+  sel.disabled=true;
+  try{
+    const r=await fetch('/api/trang-thai',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({row:parseInt(row), status:moi})});
+    const d=await r.json();
+    if(d.ok){
+      sel.dataset.old=moi; toMau(row, moi);
+      toast('✅ Đã lưu 付款情况 cho dòng '+row+': '+(moi||'(trống)'));
+    }else{
+      sel.value=cu; toast('❌ '+(d.error||'Không lưu được'));
+    }
+  }catch(e){
+    sel.value=cu; toast('❌ Lỗi mạng: '+e);
+  }finally{ sel.disabled=false; }
+}
+</script>
+</body>
+</html>
