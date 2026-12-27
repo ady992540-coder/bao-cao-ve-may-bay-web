@@ -15,10 +15,10 @@
 {% endif %}
 
 <section class="cards">
-  <div class="card"><small>Dòng đang xem / tổng dòng</small><div class="num">{{ stats.rows }} / {{ stats.all_rows }}</div></div>
-  <div class="card"><small>Tổng USDT (đang xem)</small><div class="num">{{ stats.total }}</div></div>
-  <div class="card green"><small>Đã thanh toán</small><div class="num">{{ stats.paid }}</div></div>
-  <div class="card amber"><small>Còn lại (chưa/trống)</small><div class="num">{{ stats.unpaid }}</div></div>
+  <div class="card"><small><span class="ic ic-pulse">👥</span>Dòng đang xem / tổng dòng</small><div class="num">{{ stats.rows }} / {{ stats.all_rows }}</div></div>
+  <div class="card"><small><span class="ic ic-pulse">💰</span>Tổng USDT (đang xem)</small><div class="num">{{ stats.total }}</div></div>
+  <div class="card green"><small><span class="ic ic-bounce">✅</span>Đã thanh toán</small><div class="num">{{ stats.paid }}</div></div>
+  <div class="card amber"><small><span class="ic ic-bounce">⏳</span>Còn lại (chưa/trống)</small><div class="num">{{ stats.unpaid }}</div></div>
 </section>
 
 <div class="toolbar">
@@ -36,14 +36,14 @@
       <option value="未付款" {% if status == '未付款' %}selected{% endif %}>⛔ Chưa thanh toán</option>
       <option value="__blank" {% if status == '__blank' %}selected{% endif %}>⬜ Trạng thái trống</option>
     </select>
-    <button class="btn btn-neon" type="submit">Lọc</button>
-    <a class="btn btn-ghost" href="/">Xoá lọc</a>
+    <button class="btn btn-neon" type="submit"><span class="ic ic-pulse">🔍</span>Lọc</button>
+    <a class="btn btn-ghost" href="/">✖ Xoá lọc</a>
   </form>
   <span style="flex:1"></span>
   <button class="btn btn-ghost" type="button" onclick="chonTatCa(true)">Chọn tất cả</button>
   <button class="btn btn-ghost" type="button" onclick="chonTatCa(false)">Bỏ chọn</button>
-  <a class="btn btn-green" href="/them-dong">➕ Thêm dòng</a>
-  <button class="btn btn-neon" type="button" onclick="xuatHoaDon()">🧾 Xuất hóa đơn đã chọn</button>
+  <a class="btn btn-green" href="/them-dong"><span class="ic ic-pulse">➕</span>Thêm dòng</a>
+  <button class="btn btn-neon" type="button" onclick="xuatHoaDon()"><span class="ic ic-float">🧾</span>Xuất hóa đơn đã chọn</button>
 </div>
 
 <div class="table-wrap">
