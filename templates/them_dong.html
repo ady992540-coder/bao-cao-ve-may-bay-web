@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thêm dòng mới — NEON EQVN</title>
+<link rel="stylesheet" href="/static/neon.css">
+<style>
+  .form-card{
+    position:relative;z-index:1;
+    max-width:880px;
+    margin:18px auto 34px;
+    padding:20px 22px;
+    border-radius:20px;
+    background:linear-gradient(150deg, rgba(46,7,15,.84), rgba(12,5,8,.92));
+    border:1px solid rgba(255,45,85,.42);
+    box-shadow:0 0 22px rgba(255,45,85,.2), inset 0 0 26px rgba(255,45,85,.06);
+  }
+  .form-title{margin:0 0 4px;font-size:19px;color:#fff;text-shadow:0 0 12px rgba(255,45,85,.55)}
+  .form-sub{margin:0 0 16px;color:var(--chu-mo);font-size:12.5px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 14px}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field.full{grid-column:1/-1}
+  .field label{font-size:12px;color:#e6b7c3;font-weight:700;letter-spacing:.2px}
+  .field input,.field select{width:100%}
+  .req{color:#ff6b8a}
+  .form-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+  .hint{color:var(--chu-mo);font-size:12px}
+  .err-list{margin:0 0 14px;padding-left:20px;color:#ffd7e1}
+</style>
+</head>
+<body>
+{% include "_hero.html" %}
+
+<div class="form-card">
+  <h2 class="form-title">➕ Thêm 1 dòng mới vào tab 报表</h2>
+  <p class="form-sub">Dòng mới được ghi vào cuối bảng Google Sheet. Cột <b>金额USDT (cột J)</b></b> do công thức của Google Sheet tự tính, không cần nhập.</p>
+
+  {% if errors %}
+  <div class="err">
+    <b>⚠️ Chưa lưu được —</b> kiểm tra lại:</b>
+    <ul class="err-list">
+      {% for e in errors %}<li>{{ e }}</li>{% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <form method="post" action="/them-dong">
+    <div class="grid">
+      <div class="field">
+        <label for="ngay">📅 Ngày <span class="req">*</span></label>
+        <input type="date" id="ngay" name="ngay" value="{{ form.ngay }}" required>
+      </div>
+      <div class="field">
+        <label for="ma_don">订单代码 (Mã đơn)</label>
+        <input type="text" id="ma_don" name="ma_don" value="{{ form.ma_don }}" placeholder="VD: E05732529">
+      </div>
+      <div class="field">
+        <label for="nguoi_tra">付款人 (Người trả)</label>
+        <input type="text" id="nguoi_tra" name="nguoi_tra" value="{{ form.nguoi_tra }}" placeholder="VD: 大宝">
+      </div>
+      <div class="field">
+        <label for="nguoi_nhan">收款人 (Người nhận)</label>
+        <input type="text" id="nguoi_nhan" name="nguoi_nhan" value="{{ form.nguoi_nhan }}" placeholder="VD: 小阳">
+      </div>
+      <div class="field">
+        <label for="so_nguoi">人数 (Số người / Pax)</label>
+        <input type="number" id="so_nguoi" name="so_nguoi" min="1" step="1" value="{{ form.so_nguoi }}">
+      </div>
+      <div class="field">
+        <label for="loai">类别 (Loại)</label>
+        <input type="text" id="loai" name="loai" value="{{ form.loai }}" placeholder="VD: 机票 / 马来西亚 / 泰国">
+      </div>
+      <div class="field full">
+        <label for="chi_tiet">用途 / Chi tiết</label>
+        <input type="text" id="chi_tiet" name="chi_tiet" value="{{ form.chi_tiet }}" placeholder="VD: 胡志明-吉隆坡 / 酒店-回程票-入境卡 / 保关">
+      </div>
+      <div class="field">
+        <label for="don_vi">单位 (Đơn vị tiền) <span class="req">*</span></label>
+        <select id="don_vi" name="don_vi" required>
+          {% for c in currencies %}
+          <option value="{{ c }}" {% if form.don_vi == c %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="so_tien">金额 (Số tiền) <span class="req">*</span></label>
+        <input type="number" id="so_tien" name="so_tien" min="0" step="any" value="{{ form.so_tien }}" placeholder="VD: 2180" required>
+      </div>
+      <div class="field">
+        <label for="trang_thai">付款情况 (Trạng thái thanh toán)</label>
+        <select id="trang_thai" name="trang_thai">
+          {% for s in statuses %}
+          <option value="{{ s }}" {% if form.trang_thai == s %}selected{% endif %}>
+            {% if s == '' %}— Chưa đánh dấu —{% elif s == '已付款' %}✅ Đã thanh toán{% else %}⛔ Chưa thanh toán{% endif %}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-green" type="submit">💾 Lưu dòng mới</button>
+      <a class="btn btn-ghost" href="/">← Về danh sách</a>
+      <span class="hint">Sau khi lưu, dòng mới xuất hiện ở cuối bảng và tự cộng vào báo cáo tháng.</span>
+    </div>
+  </form>
+</div>
+
+</body>
+</html>
