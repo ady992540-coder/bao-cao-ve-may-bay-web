@@ -7,18 +7,19 @@
 <link rel="stylesheet" href="/static/neon.css">
 <style>
   .bar-cell{min-width:130px}
-  .pct{display:block;font-size:11px;color:#ffd7e1;margin-bottom:3px;font-weight:700}
-  .bar{height:8px;border-radius:6px;background:rgba(255,45,85,.15);overflow:hidden;box-shadow:inset 0 0 6px rgba(0,0,0,.45)}
-  .bar span{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#8c0007,#ff2d55);box-shadow:0 0 8px rgba(255,45,85,.6)}
+  .pct{display:block;font-size:11px;color:#b3122a;margin-bottom:3px;font-weight:800}
+  .bar{height:9px;border-radius:6px;background:#ffe4ea;overflow:hidden;box-shadow:inset 0 0 4px rgba(140,0,7,.15)}
+  .bar span{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#c20811,#ff2d55);box-shadow:0 0 8px rgba(255,45,85,.45);transform-origin:left;animation:growBar .9s ease-out both}
+  @keyframes growBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
   tfoot td{
     padding:9px 6px;
     font-weight:800;
-    color:#fff;
-    border-top:1px solid rgba(255,45,85,.55);
-    background:rgba(140,0,7,.22);
+    color:#1c2733;
+    border-top:2px solid rgba(255,45,85,.45);
+    background:#fff5f7;
     white-space:nowrap;
   }
-  td.month-cell{font-weight:800;color:#ffd7e1;text-shadow:0 0 8px rgba(255,45,85,.35)}
+  td.month-cell{font-weight:800;color:#a80810}
   @media print{
     body{background:#fff !important;color:#000 !important}
     body::before{display:none}
@@ -45,18 +46,18 @@
 {% if err %}<div class="err">⚠️ Lỗi đọc dữ liệu: {{ err }}</div>{% endif %}
 
 <section class="cards">
-  <div class="card"><small>Tổng USDT (tất cả tháng)</small><div class="num">{{ grand.total }}</div></div>
-  <div class="card green"><small>Đã thanh toán</small><div class="num">{{ grand.paid }}</div></div>
-  <div class="card amber"><small>Còn lại (chưa/trống)</small><div class="num">{{ grand.unpaid }}</div></div>
-  <div class="card"><small>Số tháng / số dòng</small><div class="num">{{ grand.months }} tháng · {{ grand.rows }} dòng</div></div>
-  <div class="card"><small>Tổng đơn / tổng khách</small><div class="num">{{ grand.orders }} đơn · {{ grand.pax }} khách</div></div>
+  <div class="card"><small><span class="ic ic-pulse">💰</span>Tổng USDT (tất cả tháng)</small><div class="num">{{ grand.total }}</div></div>
+  <div class="card green"><small><span class="ic ic-bounce">✅</span>Đã thanh toán</small><div class="num">{{ grand.paid }}</div></div>
+  <div class="card amber"><small><span class="ic ic-bounce">⏳</span>Còn lại (chưa/trống)</small><div class="num">{{ grand.unpaid }}</div></div>
+  <div class="card"><small><span class="ic ic-bounce">📅</span>Số tháng / số dòng</small><div class="num">{{ grand.months }} tháng · {{ grand.rows }} dòng</div></div>
+  <div class="card"><small><span class="ic ic-pulse">👥</span>Tổng đơn / tổng khách</small><div class="num">{{ grand.orders }} đơn · {{ grand.pax }} khách</div></div>
 </section>
 
 <div class="toolbar no-print">
   <a class="btn btn-ghost" href="/">← Danh sách</a>
-  <a class="btn btn-ghost" href="/them-dong">➕ Thêm dòng</a>
-  <button class="btn btn-neon" type="button" onclick="window.print()">🖨️ In báo cáo tháng</button>
-  <a class="btn btn-ghost" href="/bao-cao-thang?fresh=1">🔄 Làm mới</a>
+  <a class="btn btn-ghost" href="/them-dong"><span class="ic ic-pulse">➕</span>Thêm dòng</a>
+  <button class="btn btn-neon" type="button" onclick="window.print()"><span class="ic ic-pulse">🖨️</span>In báo cáo tháng</button>
+  <a class="btn btn-ghost" href="/bao-cao-thang?fresh=1"><span class="ic ic-spin">🔄</span>Làm mới</a>
   <span style="flex:1"></span>
   <span class="muted">Tổng hợp tự động theo tháng từ cột 日期 của tab 报表</span>
 </div>
@@ -89,8 +90,8 @@
         <span class="pct">{{ m.pct }}%</span>
         <div class="bar"><span style="width:{{ m.pct }}%"></span></div>
       </td>
-      <td class="num" style="color:#b9ffdd">{{ m.paid }}</td>
-      <td class="num" style="color:#ffe2a8">{{ m.unpaid }}</td>
+      <td class="num" style="color:#0a7a46;font-weight:700">{{ m.paid }}</td>
+      <td class="num" style="color:#a15c00;font-weight:700">{{ m.unpaid }}</td>
       <td class="center">{{ m.paid_rows }} / {{ m.unpaid_rows }}</td>
       <td class="center"><a class="report" href="/?month={{ m.key }}">🔎 Xem {{ m.rows }} dòng →</a></td>
     </tr>
