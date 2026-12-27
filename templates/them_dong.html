@@ -12,28 +12,28 @@
     margin:18px auto 34px;
     padding:20px 22px;
     border-radius:20px;
-    background:linear-gradient(150deg, rgba(46,7,15,.84), rgba(12,5,8,.92));
-    border:1px solid rgba(255,45,85,.42);
-    box-shadow:0 0 22px rgba(255,45,85,.2), inset 0 0 26px rgba(255,45,85,.06);
+    background:#fff;
+    border:1.5px solid rgba(255,45,85,.35);
+    box-shadow:0 10px 30px rgba(194,8,17,.10), 0 0 20px rgba(255,45,85,.12);
   }
-  .form-title{margin:0 0 4px;font-size:19px;color:#fff;text-shadow:0 0 12px rgba(255,45,85,.55)}
+  .form-title{margin:0 0 4px;font-size:19px;color:#a80810}
   .form-sub{margin:0 0 16px;color:var(--chu-mo);font-size:12.5px}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 14px}
   .field{display:flex;flex-direction:column;gap:5px}
   .field.full{grid-column:1/-1}
-  .field label{font-size:12px;color:#e6b7c3;font-weight:700;letter-spacing:.2px}
+  .field label{font-size:12px;color:#8a1424;font-weight:700;letter-spacing:.2px}
   .field input,.field select{width:100%}
-  .req{color:#ff6b8a}
+  .req{color:#e01e45}
   .form-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
   .hint{color:var(--chu-mo);font-size:12px}
-  .err-list{margin:0 0 14px;padding-left:20px;color:#ffd7e1}
+  .err-list{margin:0 0 14px;padding-left:20px;color:#8a1424}
 </style>
 </head>
 <body>
 {% include "_hero.html" %}
 
 <div class="form-card">
-  <h2 class="form-title">➕ Thêm 1 dòng mới vào tab 报表</h2>
+  <h2 class="form-title"><span class="ic ic-pulse">➕</span> Thêm 1 dòng mới vào tab 报表</h2>
   <p class="form-sub">Dòng mới được ghi vào cuối bảng Google Sheet. Cột <b>金额USDT (cột J)</b></b> do công thức của Google Sheet tự tính, không cần nhập.</p>
 
   {% if errors %}
@@ -100,7 +100,7 @@
     </div>
 
     <div class="form-actions">
-      <button class="btn btn-green" type="submit">💾 Lưu dòng mới</button>
+      <button class="btn btn-green" type="submit"><span class="ic ic-pulse">💾</span>Lưu dòng mới</button>
       <a class="btn btn-ghost" href="/">← Về danh sách</a>
       <span class="hint">Sau khi lưu, dòng mới xuất hiện ở cuối bảng và tự cộng vào báo cáo tháng.</span>
     </div>
