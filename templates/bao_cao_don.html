@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Báo cáo 1 đơn — {{ row.order }}</title>
+<style>
+  @page { size: A4 portrait; margin: 12mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", "Arial", "Microsoft YaHei", "SimHei", "Segoe UI Emoji", sans-serif; color: #111; background: #e9edf3; }
+
+  .controls { position: sticky; top: 0; z-index: 9; background: #fff; padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-bottom: 1px solid #d6dce6; font-size: 13px; }
+  .controls a, .controls button { padding: 6px 12px; border-radius: 8px; border: 1px solid #c9d3e0; background: #f4f7fb; color: #1f4e78; text-decoration: none; font-weight: 600; font-size: 13px; cursor: pointer; }
+  .controls button.in { background: #1f4e78; color: #fff; border-color: #1f4e78; }
+  .controls a.on { background: #1e8e3e; color: #fff; border-color: #1e8e3e; }
+  .controls .sep { flex: 1 }
+
+  .sheet { width: 650pt; max-width: 96vw; margin: 16px auto 30px; background: #fff; box-shadow: 0 4px 18px rgba(0,0,0,.15); padding: 26pt 30pt 30pt; }
+  .title { background: #1f4e78; color: #fff; text-align: center; font-weight: bold; font-size: 16pt; padding: 6pt 6pt; margin-bottom: 12pt; }
+  table { width: 100%; border-collapse: collapse; }
+  td { border: 0.8pt solid #555; padding: 4pt 6pt; font-size: 9.5pt; }
+  td.lbl { width: 38%; background: #f2f2f2; font-weight: bold; }
+  td.val { width: 62%; }
+  .thanks { margin-top: 14pt; text-align: center; color: #2e75b6; font-weight: bold; font-size: 11pt; }
+
+  @media print {
+    body { background: #fff; }
+    .controls { display: none !important; }
+    .sheet { width: auto; max-width: none; margin: 0; box-shadow: none; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <a href="/">← Danh sách</a>
+  <button class="in" onclick="window.print()">🖨️ In / Lưu PDF</button>
+  <span class="sep"></span>
+  <span style="color:#6b7785">Ngôn ngữ nhãn:</span>
+  {% for key in lang_order %}
+    <a class="{% if key == lang %}on{% endif %}" href="/bao-cao-don?row={{ row.row }}&lang={{ key|urlencode }}">{{ key }}</a>
+  {% endfor %}
+</div>
+
+<div class="sheet">
+  <div class="title">大美国籍旅行 DỊCH VỤ DU LỊCH - TRAVEL REPORT</div>
+  <table>
+    {% for i in range(0, labels|length) %}
+    <tr>
+      <td class="lbl">{{ labels[i] }}</td>
+      <td class="val">{{ values[i] }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  <div class="thanks">✈️ Telegram: @travelagency9</div>
+</div>
+
+</body>
+</html>
