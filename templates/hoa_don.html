@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hóa đơn — Báo cáo chi tiết</title>
+<style>
+  @page { size: 841pt 708pt; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", "Arial", "Microsoft YaHei", "SimHei", "Segoe UI Emoji", sans-serif; color: #111; background: #e9edf3; }
+
+  .no-print { }
+  .controls { position: sticky; top: 0; z-index: 9; background: #fff; padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-bottom: 1px solid #d6dce6; font-size: 13px; }
+  .controls a, .controls button { padding: 6px 12px; border-radius: 8px; border: 1px solid #c9d3e0; background: #f4f7fb; color: #1f4e78; text-decoration: none; font-weight: 600; font-size: 13px; cursor: pointer; }
+  .controls button.in { background: #1f4e78; color: #fff; border-color: #1f4e78; }
+  .controls a.on { background: #1e8e3e; color: #fff; border-color: #1e8e3e; }
+  .controls .note { color: #6b7785; font-size: 12px; }
+
+  .sheet { width: 841pt; margin: 14px auto 30px; background: #fff; box-shadow: 0 4px 18px rgba(0,0,0,.15); padding: 0 0 30pt; }
+  .wrap { width: 700pt; margin: 0 auto; padding-top: 34pt; }
+
+  .logos { display: flex; justify-content: flex-start; margin-left: 253pt; height: 136pt; }
+  .logos img { width: 135pt; height: 135pt; object-fit: cover; margin-right: 1pt; }
+
+  .title { background: #1f4e78; color: #fff; font-weight: bold; font-size: 12pt; text-align: center; padding: 3pt 4pt; letter-spacing: .2pt; }
+
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 1pt; }
+  th, td { border: 0.6pt solid #333; padding: 1.4pt 2pt; font-size: 7.6pt; text-align: center; vertical-align: middle; line-height: 1.15; }
+  th { background: #d9e1f2; font-weight: bold; font-size: 7.4pt; }
+  tr.total td { border: none; padding: 2pt 2pt; font-size: 8.6pt; font-weight: bold; }
+  td.tot-label { text-align: right; padding-right: 6pt; }
+  td.tot-val { border: 0.6pt solid #333; background: #fff2cc; color: red; text-align: center; width: 12%; }
+
+  .thanks { text-align: center; font-style: italic; color: #2e75b6; font-size: 9pt; margin-top: 12pt; }
+
+  .ad-bar { background: #1f4e78; color: #fff; text-align: center; font-weight: bold; font-size: 9.6pt; padding: 2.6pt; margin-top: 14pt; }
+  .ad-line { text-align: center; font-size: 8.6pt; padding: 1.6pt 2pt; }
+  .ad-slogan { font-style: italic; color: #34495e; }
+  .ad-countries { background: #f1f4f9; font-weight: bold; }
+  .ad-promise { color: #27ae60; font-weight: bold; }
+  .ad-service { color: #2980b9; font-weight: bold; }
+  .ad-box { width: 360pt; margin: 9pt auto 0; border: 2pt solid #f39c12; background: #fff2cc; text-align: center; font-weight: bold; font-size: 10.5pt; padding: 6pt 4pt; }
+
+  @media print {
+    body { background: #fff; }
+    .controls, .no-print { display: none !important; }
+    .sheet { width: auto; margin: 0; box-shadow: none; padding: 0; }
+    .wrap { padding-top: 34pt; }
+  }
+</style>
+</head>
+<body>
+
+<div class="controls no-print">
+  <a href="/">← Danh sách</a>
+  <button class="in" onclick="window.print()">🖨️ In / Lưu PDF</button>
+
+  {% if can_split %}
+    <span class="note">Tách in:</span>
+    <a class="{% if not active_phan %}on{% endif %}" href="/hoa-don?rows={{ rows_param }}">Tất cả ({{ all_count }} dòng)</a>
+    <a class="{% if active_phan == '1' %}on{% endif %}" href="/hoa-don?rows={{ rows_param }}&phan=1">Phần 1 – bỏ 2 đơn cuối ({{ count1 }} dòng · {{ total1 }} USDT)</a>
+    <a class="{% if active_phan == '2' %}on{% endif %}" href="/hoa-don?rows={{ rows_param }}&phan=2">Phần 2 – 2 đơn cuối ({{ count2 }} dòng · {{ total2 }} USDT)</a>
+  {% endif %}
+
+  {% if active_phan %}
+    <span class="note">🟠 Đang xem <b>Phần {{ active_phan }}</b> — bấm 🖨️ để l</b>ưu PDF phần này.</span>
+  {% endif %}
+  <span class="note">| Khổ in: 841×708 pt (khổ gốc)</span>
+</div>
+
+<div class="sheet">
+  <div class="wrap">
+    <div class="logos">
+      <img src="/static/logo1.jpg" alt="logo 1">
+      <img src="/static/logo2.jpg" alt="logo 2">
+    </div>
+    <div class="title">大美国籍旅行 - BÁO CÁO CHI TIẾT (TRAVEL REPORT)</div>
+    <table>
+      <colgroup>
+        <col style="width:9.5%"><col style="width:12%"><col style="width:9%"><col style="width:9%">
+        <col style="width:5.5%"><col style="width:9%"><col style="width:20.5%"><col style="width:6.5%">
+        <col style="width:7.5%"><col style="width:11.5%">
+      </colgroup>
+      <thead>
+        <tr>
+          {% for h in headers %}<th>{{ h }}</th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r.date }}</td>
+          <td>{{ r.order }}</td>
+          <td>{{ r.payer }}</td>
+          <td>{{ r.payee }}</td>
+          <td>{{ r.pax }}</td>
+          <td>{{ r.cat }}</td>
+          <td>{{ r.detail }}</td>
+          <td>{{ r.cur }}</td>
+          <td>{{ r.amount }}</td>
+          <td>{{ r.usdt_raw }}</td>
+        </tr>
+        {% endfor %}
+        <tr class="total">
+          <td class="tot-label" colspan="9">TỔNG CỘNG ( GRAND TOTAL) 合计:</td>
+          <td class="tot-val">{{ total }} USDT</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="thanks">✈️ Telegram: @travelagency9 | Cảm ơn quý khách! 衷心感谢您的光临！</div>
+    <div class="ad-bar">🌟 [东南亚签证与机票服务 – 快速、可靠] 🌟</div>
+    <div class="ad-line ad-slogan">✈ 您想去旅游或出差，但又怕手续麻烦吗？ 别担心，我们为您全程代办（从 A 到 Z）！</div>
+    <div class="ad-line ad-countries">📍 支持国家：🇲🇲 缅甸 | 🇰🇭 柬埔寨 | 🇵🇭 菲律宾 | 🇹🇭 泰国 | 🇲🇾 马来西亚 | 🇻🇳 越南</div>
+    <div class="ad-line ad-promise">✅ 我们的承诺：手续简单 – 通过率高 – 价格优惠</div>
+    <div class="ad-line ad-service">✅ 服务项目：签证咨询、特价机票、行程支持</div>
+    <div class="ad-box">📩 立即联系我们：✈ Telegram: @travelagency9</div>
+  </div>
+</div>
+
+</body>
+</html>
