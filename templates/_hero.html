@@ -1,0 +1,19 @@
+<header class="hero">
+  <div class="brand">
+    <div class="logo-pair">
+      <span class="logo-ring" title="大美国籍旅行社 — Travel Agency"><img src="/static/logo1.jpg" alt="Travel Agency"></span>
+      <span class="logo-ring" title="东南亚保关签证服务 — Visa Đông Nam Á"><img src="/static/logo2.jpg" alt="Visa Đông Nam Á"></span>
+    </div>
+    <div>
+      <h1 class="brand-title">BÁO CÁO VÉ MÁY BAY</h1>
+      <p class="brand-sub">大美国籍旅行 · TRAVEL REPORT · NEON EQVN <span class="badge-mo">MỞ TỰ DO</span></p>
+    </div>
+  </div>
+  <nav class="nav">
+    <a class="{{ 'on' if active == 'home' else '' }}" href="/">🏠 Danh sách</a>
+    <a class="{{ 'on' if active == 'thang' else '' }}" href="/bao-cao-thang">📅 Báo cáo tháng</a>
+    <a class="{{ 'on' if active == 'them' else '' }}" href="/them-dong">➕ Thêm dòng</a>
+    <a href="/?fresh=1">🔄 Làm mới</a>
+    <a target="_blank" href="https://docs.google.com/spreadsheets/d/{{ sid }}/edit">📊 Google Sheet</a>
+  </nav>
+</header>
