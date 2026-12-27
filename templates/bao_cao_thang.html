@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Báo cáo theo tháng — NEON EQVN</title>
+<link rel="stylesheet" href="/static/neon.css">
+<style>
+  .bar-cell{min-width:130px}
+  .pct{display:block;font-size:11px;color:#ffd7e1;margin-bottom:3px;font-weight:700}
+  .bar{height:8px;border-radius:6px;background:rgba(255,45,85,.15);overflow:hidden;box-shadow:inset 0 0 6px rgba(0,0,0,.45)}
+  .bar span{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#8c0007,#ff2d55);box-shadow:0 0 8px rgba(255,45,85,.6)}
+  tfoot td{
+    padding:9px 6px;
+    font-weight:800;
+    color:#fff;
+    border-top:1px solid rgba(255,45,85,.55);
+    background:rgba(140,0,7,.22);
+    white-space:nowrap;
+  }
+  td.month-cell{font-weight:800;color:#ffd7e1;text-shadow:0 0 8px rgba(255,45,85,.35)}
+  @media print{
+    body{background:#fff !important;color:#000 !important}
+    body::before{display:none}
+    .hero,.no-print{display:none !important}
+    .cards{padding:0 0 8px}
+    .card{background:#fff !important;border:1px solid #999 !important;box-shadow:none !important}
+    .card small,.card .num{color:#000 !important;text-shadow:none !important}
+    .table-wrap{margin:0;border:1px solid #999;box-shadow:none;background:#fff;max-height:none}
+    thead th{background:#eee !important;color:#000 !important;text-shadow:none !important;position:static}
+    tbody td{color:#000 !important;border-bottom:1px solid #bbb}
+    tr.paid td,tr.unpaid td{background:#fff !important}
+    .bar{background:#eee}
+    .bar span{background:#444;box-shadow:none}
+    .pct{color:#000}
+    tfoot td{color:#000;background:#f0f0f0;border-top:1px solid #333}
+    td.month-cell{color:#000;text-shadow:none}
+    a{color:#000;text-decoration:none}
+  }
+</style>
+</head>
+<body>
+{% include "_hero.html" %}
+
+{% if err %}<div class="err">⚠️ Lỗi đọc dữ liệu: {{ err }}</div>{% endif %}
+
+<section class="cards">
+  <div class="card"><small>Tổng USDT (tất cả tháng)</small><div class="num">{{ grand.total }}</div></div>
+  <div class="card green"><small>Đã thanh toán</small><div class="num">{{ grand.paid }}</div></div>
+  <div class="card amber"><small>Còn lại (chưa/trống)</small><div class="num">{{ grand.unpaid }}</div></div>
+  <div class="card"><small>Số tháng / số dòng</small><div class="num">{{ grand.months }} tháng · {{ grand.rows }} dòng</div></div>
+  <div class="card"><small>Tổng đơn / tổng khách</small><div class="num">{{ grand.orders }} đơn · {{ grand.pax }} khách</div></div>
+</section>
+
+<div class="toolbar no-print">
+  <a class="btn btn-ghost" href="/">← Danh sách</a>
+  <a class="btn btn-ghost" href="/them-dong">➕ Thêm dòng</a>
+  <button class="btn btn-neon" type="button" onclick="window.print()">🖨️ In báo cáo tháng</button>
+  <a class="btn btn-ghost" href="/bao-cao-thang?fresh=1">🔄 Làm mới</a>
+  <span style="flex:1"></span>
+  <span class="muted">Tổng hợp tự động theo tháng từ cột 日期 của tab 报表</span>
+</div>
+
+<div class="table-wrap tall">
+<table>
+  <thead>
+    <tr>
+      <th>Tháng</th>
+      <th>Số dòng</th>
+      <th>Số đơn</th>
+      <th>Khách</th>
+      <th>Tổng USDT</th>
+      <th style="min-width:140px">Tỷ trọng</th>
+      <th>Đã thanh toán</th>
+      <th>Còn lại</th>
+      <th>Dòng đã trả / chưa</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for m in months %}
+    <tr>
+      <td class="month-cell">{{ m.label }}</td>
+      <td class="num">{{ m.rows }}</td>
+      <td class="num">{{ m.orders }}</td>
+      <td class="num">{{ m.pax }}</td>
+      <td class="num"><b>{{ m.total }}</b></td>
+      <td class="bar-cell">
+        <span class="pct">{{ m.pct }}%</span>
+        <div class="bar"><span style="width:{{ m.pct }}%"></span></div>
+      </td>
+      <td class="num" style="color:#b9ffdd">{{ m.paid }}</td>
+      <td class="num" style="color:#ffe2a8">{{ m.unpaid }}</td>
+      <td class="center">{{ m.paid_rows }} / {{ m.unpaid_rows }}</td>
+      <td class="center"><a class="report" href="/?month={{ m.key }}">🔎 Xem {{ m.rows }} dòng →</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="10" class="muted" style="text-align:center;padding:28px">Chưa có dữ liệu.</td></tr>
+  {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>TỔNG CỘNG ({{ grand.months }} tháng)</td>
+      <td class="num">{{ grand.rows }}</td>
+      <td class="num">{{ grand.orders }}</td>
+      <td class="num">{{ grand.pax }}</td>
+      <td class="num">{{ grand.total }}</td>
+      <td>100%</td>
+      <td class="num">{{ grand.paid }}</td>
+      <td class="num">{{ grand.unpaid }}</td>
+      <td class="center">—</td>
+      <td></td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+</body>
+</html>
