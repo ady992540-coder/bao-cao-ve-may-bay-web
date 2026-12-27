@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+fb_sheet_sa.json
+*.log
